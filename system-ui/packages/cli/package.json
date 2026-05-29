@@ -1,0 +1,19 @@
+{
+  "name": "@system/cli",
+  "version": "0.1.0",
+  "bin": {
+    "system-cli": "dist/index.js"
+  },
+  "scripts": {
+    "prebuild": "node scripts/copy-templates.js",
+    "build": "tsup"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "picocolors": "^1.1.1",
+    "prompts": "^2.4.2"
+  },
+  "devDependencies": {
+    "@types/prompts": "^2.4.9"
+  }
+}

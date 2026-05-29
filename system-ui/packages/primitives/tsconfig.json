@@ -1,0 +1,20 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./src"
+  },
+  "files": [
+    "src/index.ts",
+    "src/use-keyboard-shortcut.ts",
+    "src/use-focus-manager.ts",
+    "src/use-button.ts",
+    "src/use-input.ts",
+    "src/use-dropdown.ts",
+    "src/use-tooltip.ts"
+  ],
+  "exclude": ["node_modules", "dist"],
+  "references": [
+    { "path": "../tokens" }
+  ]
+}

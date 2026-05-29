@@ -1,0 +1,48 @@
+name: Figma Design Tokens Sync
+
+on:
+  push:
+    paths:
+      - 'packages/tokens/figma/tokens.json'
+      - '.github/workflows/figma-token-sync.yml'
+    branches:
+      - main
+  pull_request:
+    paths:
+      - 'packages/tokens/figma/tokens.json'
+
+jobs:
+  sync-tokens:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9.0.0
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Transform Figma Tokens to TypeScript base.ts
+        run: pnpm --filter @system/tokens figma:import
+
+      - name: Compile CSS & TypeScript Themes
+        run: pnpm --filter @system/tokens build
+
+      - name: Verify Monorepo Builds
+        run: pnpm build
+
+      - name: Auto-Commit Changes (Only on main branch sync)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore(design-tokens): synchronize compiled tokens from Figma"
+          file_pattern: "packages/tokens/src/base.ts packages/tokens/src/theme.css"

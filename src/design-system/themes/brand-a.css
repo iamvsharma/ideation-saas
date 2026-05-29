@@ -1,0 +1,15 @@
+[data-theme="brandA"] {
+  /* Brand A: Teal Corporate overrides */
+  --ds-bg-app: #f0fdfa;           /* teal.50 */
+  --ds-bg-surface: #ffffff;
+  --ds-bg-primary: #0d9488;       /* teal.600 */
+  --ds-bg-primary-hover: #0f766e; /* teal.700 */
+  --ds-border-subtle: #ccfbf1;    /* teal.100 */
+  --ds-text-primary: #0f766e;     /* teal.700 */
+  --ds-text-muted: #14b8a6;       /* teal.500 */
+  
+  --ds-color-primary: #0d9488;
+  --ds-color-primary-hover: #0f766e;
+  --ds-bg-accent-purple: #f0fdfa;
+  --action-secondary: #ccfbf1;
+}

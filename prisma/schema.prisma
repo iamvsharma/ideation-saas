@@ -1,0 +1,145 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+  ARCHIVED
+}
+
+enum RedirectType {
+  TEMPORARY // 302
+  PERMANENT // 301
+}
+
+enum ExperimentStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+model Page {
+  id                String             @id @default(uuid())
+  title             String
+  slug              String             @unique
+  content           String             @db.Text
+  status            PublishStatus      @default(DRAFT)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  
+  // Relations
+  seoSettings       SEOSettings?
+  keywords          Keyword[]
+  analytics         Analytics[]
+  experimentsA      Experiment[]       @relation("VariantA")
+  experimentsB      Experiment[]       @relation("VariantB")
+  outgoingLinks     InternalLink[]     @relation("SourcePage")
+  incomingLinks     InternalLink[]     @relation("TargetPage")
+  programmaticPage  ProgrammaticPage?
+}
+
+model SEOSettings {
+  id                String       @id @default(uuid())
+  pageId            String       @unique
+  page              Page         @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  
+  metaTitle         String?
+  metaDescription   String?      @db.VarChar(160)
+  canonicalUrl      String?
+  robotsMeta        String       @default("index, follow")
+  ogTitle           String?
+  ogDescription     String?
+  ogImage           String?
+  twitterCard       String       @default("summary_large_image")
+  jsonLdSchema      Json?        
+  hreflangs         Json?        
+  focusKeyword      String?
+  seoScore          Int          @default(0)
+}
+
+model Keyword {
+  id                String       @id @default(uuid())
+  pageId            String
+  page              Page         @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  keyword           String
+  targetVolume      Int?         
+  currentRanking    Int?         
+  lastChecked       DateTime?
+  
+  @@unique([pageId, keyword])
+}
+
+model InternalLink {
+  id                String       @id @default(uuid())
+  sourcePageId      String
+  sourcePage        Page         @relation("SourcePage", fields: [sourcePageId], references: [id], onDelete: Cascade)
+  targetPageId      String
+  targetPage        Page         @relation("TargetPage", fields: [targetPageId], references: [id], onDelete: Cascade)
+  anchorText        String
+  isOrphanTarget    Boolean      @default(false)
+  
+  @@unique([sourcePageId, targetPageId, anchorText])
+}
+
+model Analytics {
+  id                String       @id @default(uuid())
+  pageId            String
+  page              Page         @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  date              DateTime     @default(now())
+  clicks            Int          @default(0)
+  impressions       Int          @default(0)
+  ctr               Float        @default(0.0)
+  avgPosition       Float        @default(0.0)
+  lcp               Float?       
+  cls               Float?       
+  fid               Float?       
+  bounceRate        Float        @default(0.0)
+}
+
+model Experiment {
+  id                String           @id @default(uuid())
+  name              String
+  status            ExperimentStatus @default(ACTIVE)
+  variantAPageId    String
+  variantAPage      Page             @relation("VariantA", fields: [variantAPageId], references: [id])
+  variantBPageId    String
+  variantBPage      Page             @relation("VariantB", fields: [variantBPageId], references: [id])
+  trafficSplitRatio Float            @default(0.5)
+  metricGoal        String           @default("ctr")
+  createdAt         DateTime         @default(now())
+  endedAt           DateTime?
+}
+
+model CrawlLog {
+  id                String       @id @default(uuid())
+  timestamp         DateTime     @default(now())
+  url               String
+  statusCode        Int
+  responseTimeMs    Int
+  issuesDetected    String[]     
+}
+
+model ProgrammaticPage {
+  id                String       @id @default(uuid())
+  pageId            String       @unique
+  page              Page         @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  templateName      String
+  variablesUsed     Json         
+  generationBatchId String
+}
+
+model Redirect {
+  id                String       @id @default(uuid())
+  sourcePath        String       @unique
+  targetPath        String
+  redirectType      RedirectType @default(TEMPORARY)
+  isActive          Boolean      @default(true)
+  createdAt         DateTime     @default(now())
+}

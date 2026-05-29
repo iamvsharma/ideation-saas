@@ -1,0 +1,170 @@
+import * as fs from "fs";
+import * as path from "path";
+import { baseTokens } from "../src/base.ts";
+
+/**
+ * Converts a hex color string to space-separated HSL values.
+ * Example: "#f8f9fa" -> "210 17% 98%"
+ */
+function hexToHslChannels(hex: string): string {
+  let cleanHex = hex.replace(/^#/, "");
+  
+  if (cleanHex.length === 3) {
+    cleanHex = cleanHex.split("").map(char => char + char).join("");
+  }
+  
+  const r = parseInt(cleanHex.substring(0, 2), 16) / 255;
+  const g = parseInt(cleanHex.substring(2, 4), 16) / 255;
+  const b = parseInt(cleanHex.substring(4, 6), 16) / 255;
+  
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const diff = max - min;
+  
+  let h = 0;
+  let s = 0;
+  const l = (max + min) / 2;
+  
+  if (diff !== 0) {
+    s = l > 0.5 ? diff / (2 - max - min) : diff / (max + min);
+    
+    switch (max) {
+      case r:
+        h = 60 * (((g - b) / diff) + (g < b ? 6 : 0));
+        break;
+      case g:
+        h = 60 * (((b - r) / diff) + 2);
+        break;
+      case b:
+        h = 60 * (((r - g) / diff) + 4);
+        break;
+    }
+  }
+  
+  const hRound = Math.round(h);
+  const sRound = Math.round(s * 100);
+  const lRound = Math.round(l * 100);
+  
+  return `${hRound} ${sRound}% ${lRound}%`;
+}
+
+function build() {
+  const lines: string[] = [];
+
+  // 1. Process Colors
+  lines.push("  /* Neutral Grey Scale (Slate) */");
+  for (const [shade, hex] of Object.entries(baseTokens.color.slate)) {
+    lines.push(`  --sys-ref-color-slate-${shade}: ${hexToHslChannels(hex)};`);
+  }
+  lines.push("");
+
+  lines.push("  /* Brand Blue Scale */");
+  for (const [shade, hex] of Object.entries(baseTokens.color.blue)) {
+    lines.push(`  --sys-ref-color-blue-${shade}: ${hexToHslChannels(hex)};`);
+  }
+  lines.push("");
+
+  lines.push("  /* Success Green Scale */");
+  for (const [shade, hex] of Object.entries(baseTokens.color.green)) {
+    lines.push(`  --sys-ref-color-green-${shade}: ${hexToHslChannels(hex)};`);
+  }
+  lines.push("");
+
+  lines.push("  /* Danger Red Scale */");
+  for (const [shade, hex] of Object.entries(baseTokens.color.red)) {
+    lines.push(`  --sys-ref-color-red-${shade}: ${hexToHslChannels(hex)};`);
+  }
+  lines.push("");
+
+  lines.push("  /* Warning Yellow Scale */");
+  for (const [shade, hex] of Object.entries(baseTokens.color.yellow)) {
+    lines.push(`  --sys-ref-color-yellow-${shade}: ${hexToHslChannels(hex)};`);
+  }
+  lines.push("");
+
+  // 2. Process Spacing
+  lines.push("  /* Spacing Scale */");
+  for (const [key, value] of Object.entries(baseTokens.spacing)) {
+    const cleanKey = key.toString().replace(".", "-");
+    lines.push(`  --sys-ref-space-${cleanKey}: ${value};`);
+  }
+  lines.push("");
+
+  // 3. Process Typography
+  lines.push("  /* Typography FontFamily */");
+  for (const [key, value] of Object.entries(baseTokens.typography.fontFamily)) {
+    lines.push(`  --sys-ref-font-family-${key}: ${value};`);
+  }
+  lines.push("");
+
+  lines.push("  /* Typography FontSize */");
+  for (const [key, value] of Object.entries(baseTokens.typography.fontSize)) {
+    lines.push(`  --sys-ref-font-size-${key}: ${value};`);
+  }
+  lines.push("");
+
+  lines.push("  /* Typography FontWeight */");
+  for (const [key, value] of Object.entries(baseTokens.typography.fontWeight)) {
+    lines.push(`  --sys-ref-font-weight-${key}: ${value};`);
+  }
+  lines.push("");
+
+  lines.push("  /* Typography LineHeight */");
+  for (const [key, value] of Object.entries(baseTokens.typography.lineHeight)) {
+    lines.push(`  --sys-ref-font-lineheight-${key}: ${value};`);
+  }
+  lines.push("");
+
+  // 4. Process Radius
+  lines.push("  /* Corner Radius */");
+  for (const [key, value] of Object.entries(baseTokens.radius)) {
+    lines.push(`  --sys-ref-radius-${key}: ${value};`);
+  }
+  lines.push("");
+
+  // 5. Process Shadows
+  lines.push("  /* Elevation Shadows */");
+  for (const [key, value] of Object.entries(baseTokens.shadow)) {
+    lines.push(`  --sys-ref-shadow-${key}: ${value};`);
+  }
+  lines.push("");
+
+  // 6. Process Motion
+  lines.push("  /* Motion Duration */");
+  for (const [key, value] of Object.entries(baseTokens.motion.duration)) {
+    lines.push(`  --sys-ref-motion-duration-${key}: ${value};`);
+  }
+  lines.push("");
+
+  lines.push("  /* Motion Easing */");
+  for (const [key, value] of Object.entries(baseTokens.motion.ease)) {
+    lines.push(`  --sys-ref-motion-ease-${key}: ${value};`);
+  }
+
+  const generatedBlock = lines.join("\n");
+
+  // Read and replace in theme template
+  const templatePath = path.resolve(import.meta.dirname, "../src/theme.template.css");
+  const outputPath = path.resolve(import.meta.dirname, "../src/theme.css");
+
+  if (!fs.existsSync(templatePath)) {
+    console.error(`Error: Template file not found at ${templatePath}`);
+    process.exit(1);
+  }
+
+  const templateContent = fs.readFileSync(templatePath, "utf-8");
+  const finalContent = templateContent.replace(
+    "/* [AUTOGENERATED_TIER_1_REFERENCE_TOKENS] */",
+    generatedBlock.trim()
+  );
+
+  fs.writeFileSync(outputPath, finalContent, "utf-8");
+  console.log(`Successfully compiled design tokens to ${outputPath}`);
+
+  // Write baseTokens to src/tokens.json for distribution
+  const jsonOutputPath = path.resolve(import.meta.dirname, "../src/tokens.json");
+  fs.writeFileSync(jsonOutputPath, JSON.stringify(baseTokens, null, 2), "utf-8");
+  console.log(`Successfully generated JSON tokens to ${jsonOutputPath}`);
+}
+
+build();

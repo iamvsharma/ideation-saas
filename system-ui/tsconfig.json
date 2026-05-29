@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true
+  },
+  "files": [],
+  "references": [
+    { "path": "packages/tokens" },
+    { "path": "packages/primitives" },
+    { "path": "packages/components" },
+    { "path": "packages/patterns" },
+    { "path": "packages/plugins" },
+    { "path": "packages/cli" },
+    { "path": "apps/sandbox" }
+  ]
+}

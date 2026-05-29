@@ -1,0 +1,15 @@
+[data-theme="brandB"] {
+  /* Brand B: Indigo Classic overrides */
+  --ds-bg-app: #f8fafc;
+  --ds-bg-surface: #ffffff;
+  --ds-bg-primary: #4f46e5;       /* indigo.600 */
+  --ds-bg-primary-hover: #4338ca; /* indigo.700 */
+  --ds-border-subtle: #e2e8f0;
+  --ds-text-primary: #1e293b;
+  --ds-text-muted: #64748b;
+  
+  --ds-color-primary: #4f46e5;
+  --ds-color-primary-hover: #4338ca;
+  --ds-bg-accent-purple: #e0e7ff; /* indigo.50 */
+  --action-secondary: #f1f5f9;
+}

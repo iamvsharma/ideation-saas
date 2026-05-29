@@ -1,0 +1,20 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "../../"
+  },
+  "include": [
+    "src/**/*",
+    ".storybook/**/*",
+    "../../packages/components/src/**/*.stories.tsx",
+    "../../packages/patterns/src/**/*.stories.tsx"
+  ],
+  "exclude": ["node_modules", "dist"],
+  "references": [
+    { "path": "../../packages/tokens" },
+    { "path": "../../packages/primitives" },
+    { "path": "../../packages/components" },
+    { "path": "../../packages/patterns" }
+  ]
+}

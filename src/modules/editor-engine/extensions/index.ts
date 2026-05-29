@@ -1,0 +1,18 @@
+export * from "./default-extensions";
+export * from "./heading";
+export * from "./paragraph";
+export * from "./image";
+export * from "./list";
+export * from "./registry";
+export { DEFAULT_EXTENSIONS, getCompiledDefaultExtensions } from "./default-extensions";
+export type { ExtensionConfig } from "./default-extensions";
+export { createHeadingExtension } from "./heading";
+export type { HeadingExtensionConfig } from "./heading";
+export { createParagraphExtension } from "./paragraph";
+export type { ParagraphExtensionConfig } from "./paragraph";
+export { createImageExtension } from "./image";
+export type { ImageExtensionConfig } from "./image";
+export { createListExtensions } from "./list";
+export type { ListExtensionsConfig } from "./list";
+export { getDefaultExtensions } from "./registry";
+export type { DefaultExtensionsConfig } from "./registry";

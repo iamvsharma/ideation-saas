@@ -1,27 +1,168 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@import "@neondatabase/auth-ui/tailwind";
+@import "../design-system/semantic/variables.css";
+
+@theme inline {
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-playfair);
+  --font-mono: var(--font-geist-mono);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --animate-accordion-down: accordion-down 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-accordion-up: accordion-up 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+}
 
 :root {
+  /* Linear-style Light Theme (Apple-esque) */
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0b0b0f;
+  --card: rgba(255, 255, 255, 0.6);
+  --card-foreground: #0b0b0f;
+  --primary: #5e6ad2;
+  --primary-foreground: #ffffff;
+  --border: rgba(0, 0, 0, 0.08);
+  --input: #fcfcfd;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
+  --ring: #5e6ad2;
+  --radius: 16px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@variant dark (&:where(.dark, .dark *));
+
+.dark {
+  /* Deep Cosmic Dark Theme */
+  --background: #000000;
+  --foreground: #fcfcfd;
+  --card: rgba(12, 12, 14, 0.4);
+  --card-foreground: #fcfcfd;
+  --primary: #5e6ad2;
+  --primary-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.08);
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+  --destructive: #7f1d1d;
+  --destructive-foreground: #fef2f2;
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
+  --accent: #27272a;
+  --accent-foreground: #fafafa;
+  --ring: #5e6ad2;
+}
+
+@layer base {
+  * {
+    @apply border-border;
   }
-}
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    @apply bg-background text-foreground antialiased transition-colors duration-1000;
+    font-family: var(--font-sans);
+    background-image: 
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 50px 50px;
+    background-position: center center;
+  }
+
+  /* Universal Cursor Pointer Reset across Interactive UI Elements */
+  button, 
+  a, 
+  [role="button"], 
+  label, 
+  select, 
+  input[type="submit"], 
+  input[type="button"], 
+  input[type="reset"], 
+  input[type="checkbox"], 
+  input[type="radio"] {
+    cursor: pointer;
+  }
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  .ui-container {
+    @apply max-w-7xl mx-auto px-8;
   }
+
+  .ui-glass-prismatic {
+    @apply relative overflow-hidden bg-card backdrop-blur-3xl border border-border rounded-[2rem] transition-all duration-700;
+  }
+
+  .ui-glass-prismatic::before {
+    content: '';
+    @apply absolute -inset-[100%] bg-[conic-gradient(from_0deg,transparent,rgba(94,106,210,0.05),transparent)] opacity-0 group-hover:opacity-100 transition-opacity duration-1000;
+    animation: rotate 10s linear infinite;
+  }
+
+  .ui-serif {
+    font-family: var(--font-serif);
+  }
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+.animate-shimmer {
+  animation: shimmer 2.5s infinite;
+}
+
+@keyframes accordion-down {
+  from { height: 0; opacity: 0; }
+  to { height: var(--radix-accordion-content-height); opacity: 1; }
+}
+
+@keyframes accordion-up {
+  from { height: var(--radix-accordion-content-height); opacity: 1; }
+  to { height: 0; opacity: 0; }
+}
+
+/* Pluggable Editor Floating Toolbar micro-interactions (Hardware Accelerated) */
+.ui-editor-floating-toolbar {
+  will-change: transform, opacity;
+  transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: scale(0.95) translate3d(0, 4px, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ui-editor-floating-toolbar.visible {
+  opacity: 1;
+  transform: scale(1) translate3d(0, 0, 0);
+  pointer-events: auto;
 }

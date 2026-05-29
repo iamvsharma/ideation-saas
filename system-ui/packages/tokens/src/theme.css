@@ -1,0 +1,559 @@
+:root {
+  /* ==========================================
+     TIER 1: REFERENCE BASE TOKENS (SCALES)
+     ========================================== */
+
+  /* Neutral Grey Scale (Slate) */
+  --sys-ref-color-slate-50: 210 17% 98%;
+  --sys-ref-color-slate-100: 216 22% 95%;
+  --sys-ref-color-slate-200: 210 16% 90%;
+  --sys-ref-color-slate-300: 212 16% 85%;
+  --sys-ref-color-slate-400: 213 13% 67%;
+  --sys-ref-color-slate-500: 212 11% 50%;
+  --sys-ref-color-slate-600: 212 14% 37%;
+  --sys-ref-color-slate-700: 213 15% 29%;
+  --sys-ref-color-slate-800: 216 16% 19%;
+  --sys-ref-color-slate-900: 216 19% 11%;
+  --sys-ref-color-slate-950: 220 20% 6%;
+
+  /* Brand Blue Scale */
+  --sys-ref-color-blue-50: 228 100% 97%;
+  --sys-ref-color-blue-100: 230 100% 94%;
+  --sys-ref-color-blue-200: 230 100% 89%;
+  --sys-ref-color-blue-300: 232 100% 83%;
+  --sys-ref-color-blue-400: 233 100% 76%;
+  --sys-ref-color-blue-500: 243 100% 68%;
+  --sys-ref-color-blue-600: 243 72% 57%;
+  --sys-ref-color-blue-700: 243 60% 47%;
+  --sys-ref-color-blue-800: 243 62% 33%;
+  --sys-ref-color-blue-900: 243 66% 22%;
+  --sys-ref-color-blue-950: 243 68% 11%;
+
+  /* Success Green Scale */
+  --sys-ref-color-green-50: 152 81% 96%;
+  --sys-ref-color-green-100: 149 80% 90%;
+  --sys-ref-color-green-200: 152 76% 80%;
+  --sys-ref-color-green-300: 156 72% 67%;
+  --sys-ref-color-green-400: 158 64% 52%;
+  --sys-ref-color-green-500: 160 84% 39%;
+  --sys-ref-color-green-600: 161 94% 30%;
+  --sys-ref-color-green-700: 163 94% 24%;
+  --sys-ref-color-green-800: 163 88% 20%;
+  --sys-ref-color-green-900: 164 86% 16%;
+  --sys-ref-color-green-950: 166 91% 9%;
+
+  /* Danger Red Scale */
+  --sys-ref-color-red-50: 351 100% 97%;
+  --sys-ref-color-red-100: 351 100% 95%;
+  --sys-ref-color-red-200: 349 96% 90%;
+  --sys-ref-color-red-300: 349 96% 82%;
+  --sys-ref-color-red-400: 349 95% 71%;
+  --sys-ref-color-red-500: 345 89% 60%;
+  --sys-ref-color-red-600: 342 77% 50%;
+  --sys-ref-color-red-700: 340 83% 41%;
+  --sys-ref-color-red-800: 339 80% 35%;
+  --sys-ref-color-red-900: 337 75% 30%;
+  --sys-ref-color-red-950: 335 88% 16%;
+
+  /* Warning Yellow Scale */
+  --sys-ref-color-yellow-50: 44 73% 97%;
+  --sys-ref-color-yellow-100: 43 83% 91%;
+  --sys-ref-color-yellow-200: 41 83% 82%;
+  --sys-ref-color-yellow-300: 39 83% 70%;
+  --sys-ref-color-yellow-400: 38 81% 58%;
+  --sys-ref-color-yellow-500: 32 95% 44%;
+  --sys-ref-color-yellow-600: 26 90% 37%;
+  --sys-ref-color-yellow-700: 22 78% 26%;
+  --sys-ref-color-yellow-800: 17 75% 21%;
+  --sys-ref-color-yellow-900: 13 70% 16%;
+  --sys-ref-color-yellow-950: 11 70% 9%;
+
+  /* Spacing Scale */
+  --sys-ref-space-0: 0px;
+  --sys-ref-space-1: 0.25rem;
+  --sys-ref-space-2: 0.5rem;
+  --sys-ref-space-3: 0.75rem;
+  --sys-ref-space-4: 1rem;
+  --sys-ref-space-5: 1.25rem;
+  --sys-ref-space-6: 1.5rem;
+  --sys-ref-space-8: 2rem;
+  --sys-ref-space-10: 2.5rem;
+  --sys-ref-space-12: 3rem;
+  --sys-ref-space-16: 4rem;
+  --sys-ref-space-20: 5rem;
+  --sys-ref-space-24: 6rem;
+  --sys-ref-space-32: 8rem;
+  --sys-ref-space-0-5: 0.125rem;
+  --sys-ref-space-1-5: 0.375rem;
+  --sys-ref-space-2-5: 0.625rem;
+
+  /* Typography FontFamily */
+  --sys-ref-font-family-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --sys-ref-font-family-mono: "Fira Code", "JetBrains Mono", monospace;
+
+  /* Typography FontSize */
+  --sys-ref-font-size-xs: 0.75rem;
+  --sys-ref-font-size-sm: 0.875rem;
+  --sys-ref-font-size-base: 1rem;
+  --sys-ref-font-size-lg: 1.125rem;
+  --sys-ref-font-size-xl: 1.25rem;
+  --sys-ref-font-size-xxl: 1.5rem;
+  --sys-ref-font-size-xxxl: 1.875rem;
+
+  /* Typography FontWeight */
+  --sys-ref-font-weight-regular: 400;
+  --sys-ref-font-weight-medium: 500;
+  --sys-ref-font-weight-semibold: 600;
+  --sys-ref-font-weight-bold: 700;
+
+  /* Typography LineHeight */
+  --sys-ref-font-lineheight-none: 1;
+  --sys-ref-font-lineheight-tight: 1.25;
+  --sys-ref-font-lineheight-normal: 1.5;
+  --sys-ref-font-lineheight-relaxed: 1.625;
+
+  /* Corner Radius */
+  --sys-ref-radius-none: 0px;
+  --sys-ref-radius-sm: 0.25rem;
+  --sys-ref-radius-md: 0.375rem;
+  --sys-ref-radius-lg: 0.5rem;
+  --sys-ref-radius-xl: 0.75rem;
+  --sys-ref-radius-full: 9999px;
+
+  /* Elevation Shadows */
+  --sys-ref-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --sys-ref-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --sys-ref-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --sys-ref-shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+
+  /* Motion Duration */
+  --sys-ref-motion-duration-fast: 100ms;
+  --sys-ref-motion-duration-normal: 200ms;
+  --sys-ref-motion-duration-slow: 300ms;
+
+  /* Motion Easing */
+  --sys-ref-motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --sys-ref-motion-ease-inOut: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ==========================================
+     TIER 2: SEMANTIC TOKENS (SYSTEM ALIASES)
+     ========================================== */
+
+  /* Colors */
+  --sys-sem-color-brand-primary: hsl(var(--sys-ref-color-blue-600));
+  --sys-sem-color-brand-primary-hover: hsl(var(--sys-ref-color-blue-700));
+  --sys-sem-color-brand-primary-active: hsl(var(--sys-ref-color-blue-800));
+
+  --sys-sem-color-bg-primary: hsl(0 0% 100%);
+  --sys-sem-color-bg-secondary: hsl(var(--sys-ref-color-slate-50));
+  --sys-sem-color-bg-tertiary: hsl(var(--sys-ref-color-slate-100));
+
+  --sys-sem-color-text-primary: hsl(var(--sys-ref-color-slate-900));
+  --sys-sem-color-text-muted: hsl(var(--sys-ref-color-slate-500));
+  --sys-sem-color-text-inverse: hsl(0 0% 100%);
+  --sys-sem-color-text-on-solid: hsl(0 0% 100%);
+
+  --sys-sem-color-border-primary: hsl(var(--sys-ref-color-slate-200));
+  --sys-sem-color-border-muted: hsl(var(--sys-ref-color-slate-100));
+
+  /* Feedback */
+  --sys-sem-color-success: hsl(var(--sys-ref-color-green-500));
+  --sys-sem-color-success-hover: hsl(var(--sys-ref-color-green-600));
+  --sys-sem-color-danger: hsl(var(--sys-ref-color-red-500));
+  --sys-sem-color-danger-hover: hsl(var(--sys-ref-color-red-600));
+  --sys-sem-color-warning: hsl(var(--sys-ref-color-yellow-500));
+  --sys-sem-color-warning-hover: hsl(var(--sys-ref-color-yellow-600));
+
+  /* Spacing */
+  --sys-sem-space-gutter: var(--sys-ref-space-4);
+  --sys-sem-space-panel: var(--sys-ref-space-6);
+  --sys-sem-space-item-gap: var(--sys-ref-space-2);
+
+  /* Typography */
+  --sys-sem-font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --sys-sem-font-mono: "Fira Code", JetBrains Mono, monospace;
+
+  --sys-sem-font-size-xs: 0.75rem;
+  --sys-sem-font-size-sm: 0.875rem;
+  --sys-sem-font-size-base: 1rem;
+  --sys-sem-font-size-lg: 1.125rem;
+  --sys-sem-font-size-xl: 1.25rem;
+  --sys-sem-font-size-2xl: 1.5rem;
+  --sys-sem-font-size-3xl: 1.875rem;
+
+  --sys-sem-font-weight-regular: 400;
+  --sys-sem-font-weight-medium: 500;
+  --sys-sem-font-weight-semibold: 600;
+  --sys-sem-font-weight-bold: 700;
+
+  --sys-sem-font-lineheight-tight: 1.25;
+  --sys-sem-font-lineheight-normal: 1.5;
+  --sys-sem-font-lineheight-relaxed: 1.625;
+
+  /* Corner Radius */
+  --sys-sem-radius-control-sm: 0.375rem;
+  --sys-sem-radius-control: 0.5rem;
+  --sys-sem-radius-surface: 0.75rem;
+  --sys-sem-radius-full: 9999px;
+
+  /* Shadows */
+  --sys-sem-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --sys-sem-shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --sys-sem-shadow-flyout: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --sys-sem-shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+
+  /* Motion */
+  --sys-sem-motion-duration-interaction: 100ms;
+  --sys-sem-motion-duration-normal: 200ms;
+  --sys-sem-motion-duration-slow: 300ms;
+  --sys-sem-motion-ease-interaction: cubic-bezier(0.16, 1, 0.3, 1);
+  --sys-sem-motion-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ==========================================
+     TIER 3: COMPONENT TOKENS (SCOPED OVERRIDES)
+     ========================================== */
+
+  /* Button */
+  --sys-cmp-button-primary-bg: var(--sys-sem-color-brand-primary);
+  --sys-cmp-button-primary-bg-hover: var(--sys-sem-color-brand-primary-hover);
+  --sys-cmp-button-primary-bg-active: var(--sys-sem-color-brand-primary-active);
+  --sys-cmp-button-primary-text: var(--sys-sem-color-text-on-solid);
+
+  --sys-cmp-button-secondary-bg: var(--sys-sem-color-bg-primary);
+  --sys-cmp-button-secondary-bg-hover: var(--sys-sem-color-bg-secondary);
+  --sys-cmp-button-secondary-bg-active: var(--sys-sem-color-bg-tertiary);
+  --sys-cmp-button-secondary-text: var(--sys-sem-color-text-primary);
+  --sys-cmp-button-secondary-border: var(--sys-sem-color-border-primary);
+
+  --sys-cmp-button-danger-bg: var(--sys-sem-color-danger);
+  --sys-cmp-button-danger-bg-hover: var(--sys-sem-color-danger-hover);
+  --sys-cmp-button-danger-bg-active: hsl(var(--sys-ref-color-red-700));
+  --sys-cmp-button-danger-text: var(--sys-sem-color-text-on-solid);
+
+  --sys-cmp-button-disabled-bg: var(--sys-sem-color-bg-secondary);
+  --sys-cmp-button-disabled-text: var(--sys-sem-color-text-muted);
+  --sys-cmp-button-disabled-border: var(--sys-sem-color-border-muted);
+
+  --sys-cmp-button-radius: var(--sys-sem-radius-control);
+  --sys-cmp-button-font-weight: var(--sys-sem-font-weight-semibold);
+  --sys-cmp-button-transition: all var(--sys-sem-motion-duration-interaction) var(--sys-sem-motion-ease-interaction);
+
+  /* Input */
+  --sys-cmp-input-bg: var(--sys-sem-color-bg-primary);
+  --sys-cmp-input-text: var(--sys-sem-color-text-primary);
+  --sys-cmp-input-placeholder: var(--sys-sem-color-text-muted);
+  --sys-cmp-input-border-idle: var(--sys-sem-color-border-primary);
+  --sys-cmp-input-border-focus: var(--sys-sem-color-brand-primary);
+  --sys-cmp-input-border-error: var(--sys-sem-color-danger);
+  --sys-cmp-input-border-valid: var(--sys-sem-color-success);
+  --sys-cmp-input-radius: var(--sys-sem-radius-control);
+
+  /* Switch */
+  --sys-cmp-switch-checked-bg: var(--sys-sem-color-brand-primary);
+  --sys-cmp-switch-unchecked-bg: var(--sys-sem-color-bg-tertiary);
+  --sys-cmp-switch-thumb-bg: var(--sys-sem-color-bg-primary);
+  --sys-cmp-switch-radius: var(--sys-sem-radius-full);
+
+  /* Dialog */
+  --sys-cmp-dialog-overlay-bg: rgba(0, 0, 0, 0.4);
+  --sys-cmp-dialog-overlay-blur: 4px;
+  --sys-cmp-dialog-content-bg: var(--sys-sem-color-bg-primary);
+  --sys-cmp-dialog-content-border: var(--sys-sem-color-border-primary);
+  --sys-cmp-dialog-content-radius: var(--sys-sem-radius-surface);
+  --sys-cmp-dialog-content-shadow: var(--sys-sem-shadow-flyout);
+  --sys-cmp-dialog-content-padding: var(--sys-sem-space-panel);
+  --sys-cmp-dialog-title-text: var(--sys-sem-color-text-primary);
+  --sys-cmp-dialog-description-text: var(--sys-sem-color-text-muted);
+
+  /* Dropdown */
+  --sys-cmp-dropdown-bg: var(--sys-sem-color-bg-primary);
+  --sys-cmp-dropdown-border: var(--sys-sem-color-border-primary);
+  --sys-cmp-dropdown-radius: var(--sys-sem-radius-control);
+  --sys-cmp-dropdown-shadow: var(--sys-sem-shadow-flyout);
+  --sys-cmp-dropdown-item-hover-bg: var(--sys-sem-color-bg-secondary);
+  --sys-cmp-dropdown-item-hover-text: var(--sys-sem-color-text-primary);
+
+  /* Tooltip */
+  --sys-cmp-tooltip-bg: var(--sys-sem-color-text-primary);
+  --sys-cmp-tooltip-text: var(--sys-sem-color-bg-primary);
+  --sys-cmp-tooltip-radius: var(--sys-sem-radius-control-sm);
+  --sys-cmp-tooltip-shadow: var(--sys-sem-shadow-sm);
+
+  /* Tabs */
+  --sys-cmp-tabs-list-bg: var(--sys-sem-color-bg-secondary);
+  --sys-cmp-tabs-list-radius: var(--sys-sem-radius-control);
+  --sys-cmp-tabs-trigger-active-bg: var(--sys-sem-color-bg-primary);
+  --sys-cmp-tabs-trigger-active-text: var(--sys-sem-color-text-primary);
+  --sys-cmp-tabs-trigger-inactive-text: var(--sys-sem-color-text-muted);
+  --sys-cmp-tabs-trigger-radius: var(--sys-sem-radius-control-sm);
+
+  /* Drawer */
+  --sys-cmp-drawer-bg: var(--sys-sem-color-bg-primary);
+  --sys-cmp-drawer-border: var(--sys-sem-color-border-primary);
+  --sys-cmp-drawer-shadow: var(--sys-sem-shadow-flyout);
+  --sys-cmp-drawer-padding: var(--sys-sem-space-panel);
+}
+
+/* ==========================================
+   DARK SCHEME OVERRIDES (SYSTEM & MANUAL ACTIVATION)
+   ========================================== */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --sys-sem-color-brand-primary: hsl(var(--sys-ref-color-blue-500));
+    --sys-sem-color-brand-primary-hover: hsl(var(--sys-ref-color-blue-400));
+    --sys-sem-color-brand-primary-active: hsl(var(--sys-ref-color-blue-300));
+
+    --sys-sem-color-bg-primary: hsl(var(--sys-ref-color-slate-950));
+    --sys-sem-color-bg-secondary: hsl(var(--sys-ref-color-slate-900));
+    --sys-sem-color-bg-tertiary: hsl(var(--sys-ref-color-slate-800));
+
+    --sys-sem-color-text-primary: hsl(var(--sys-ref-color-slate-50));
+    --sys-sem-color-text-muted: hsl(var(--sys-ref-color-slate-400));
+    --sys-sem-color-text-inverse: hsl(var(--sys-ref-color-slate-950));
+
+    --sys-sem-color-border-primary: hsl(var(--sys-ref-color-slate-800));
+    --sys-sem-color-border-muted: hsl(var(--sys-ref-color-slate-900));
+  }
+}
+
+.dark, [data-theme="dark"] {
+  --sys-sem-color-brand-primary: hsl(var(--sys-ref-color-blue-500));
+  --sys-sem-color-brand-primary-hover: hsl(var(--sys-ref-color-blue-400));
+  --sys-sem-color-brand-primary-active: hsl(var(--sys-ref-color-blue-300));
+
+  --sys-sem-color-bg-primary: hsl(var(--sys-ref-color-slate-950));
+  --sys-sem-color-bg-secondary: hsl(var(--sys-ref-color-slate-900));
+  --sys-sem-color-bg-tertiary: hsl(var(--sys-ref-color-slate-800));
+
+  --sys-sem-color-text-primary: hsl(var(--sys-ref-color-slate-50));
+  --sys-sem-color-text-muted: hsl(var(--sys-ref-color-slate-400));
+  --sys-sem-color-text-inverse: hsl(var(--sys-ref-color-slate-950));
+
+  --sys-sem-color-border-primary: hsl(var(--sys-ref-color-slate-800));
+  --sys-sem-color-border-muted: hsl(var(--sys-ref-color-slate-900));
+}
+
+/* ==========================================
+   TAILWIND CSS V4 CSS-FIRST THEME MAPPING
+   ========================================== */
+@theme {
+  /* Colors */
+  --color-brand-primary: var(--sys-sem-color-brand-primary);
+  --color-brand-primary-hover: var(--sys-sem-color-brand-primary-hover);
+  --color-brand-primary-active: var(--sys-sem-color-brand-primary-active);
+
+  --color-bg-primary: var(--sys-sem-color-bg-primary);
+  --color-bg-secondary: var(--sys-sem-color-bg-secondary);
+  --color-bg-tertiary: var(--sys-sem-color-bg-tertiary);
+
+  --color-text-primary: var(--sys-sem-color-text-primary);
+  --color-text-muted: var(--sys-sem-color-text-muted);
+  --color-text-inverse: var(--sys-sem-color-text-inverse);
+  --color-text-on-solid: var(--sys-sem-color-text-on-solid);
+
+  --color-border-primary: var(--sys-sem-color-border-primary);
+  --color-border-muted: var(--sys-sem-color-border-muted);
+
+  --color-success: var(--sys-sem-color-success);
+  --color-success-hover: var(--sys-sem-color-success-hover);
+  --color-danger: var(--sys-sem-color-danger);
+  --color-danger-hover: var(--sys-sem-color-danger-hover);
+  --color-warning: var(--sys-sem-color-warning);
+  --color-warning-hover: var(--sys-sem-color-warning-hover);
+
+  /* Spacing (Standard scale mappings for auto-propagation) */
+  --spacing-0-5: var(--sys-ref-space-0-5);
+  --spacing-1: var(--sys-ref-space-1);
+  --spacing-1-5: var(--sys-ref-space-1-5);
+  --spacing-2: var(--sys-ref-space-2);
+  --spacing-2-5: var(--sys-ref-space-2-5);
+  --spacing-3: var(--sys-ref-space-3);
+  --spacing-4: var(--sys-ref-space-4);
+  --spacing-5: var(--sys-ref-space-5);
+  --spacing-6: var(--sys-ref-space-6);
+  --spacing-8: var(--sys-ref-space-8);
+  --spacing-10: var(--sys-ref-space-10);
+  --spacing-12: var(--sys-ref-space-12);
+  --spacing-16: var(--sys-ref-space-16);
+  --spacing-20: var(--sys-ref-space-20);
+  --spacing-24: var(--sys-ref-space-24);
+  --spacing-32: var(--sys-ref-space-32);
+
+  /* Semantic Layout Spacing */
+  --spacing-gutter: var(--sys-sem-space-gutter);
+  --spacing-panel: var(--sys-sem-space-panel);
+  --spacing-item: var(--sys-sem-space-item-gap);
+
+  /* Typography families & sizes */
+  --font-sans: var(--sys-sem-font-body);
+  --font-mono: var(--sys-sem-font-mono);
+
+  --font-size-xs: var(--sys-sem-font-size-xs);
+  --font-size-sm: var(--sys-sem-font-size-sm);
+  --font-size-base: var(--sys-sem-font-size-base);
+  --font-size-lg: var(--sys-sem-font-size-lg);
+  --font-size-xl: var(--sys-sem-font-size-xl);
+  --font-size-2xl: var(--sys-sem-font-size-2xl);
+  --font-size-3xl: var(--sys-sem-font-size-3xl);
+
+  /* Font weight mappings */
+  --font-weight-normal: var(--sys-sem-font-weight-regular);
+  --font-weight-medium: var(--sys-sem-font-weight-medium);
+  --font-weight-semibold: var(--sys-sem-font-weight-semibold);
+  --font-weight-bold: var(--sys-sem-font-weight-bold);
+
+  /* Line height mappings */
+  --line-height-tight: var(--sys-sem-font-lineheight-tight);
+  --line-height-normal: var(--sys-sem-font-lineheight-normal);
+  --line-height-relaxed: var(--sys-sem-font-lineheight-relaxed);
+
+  /* Radius (Standard scale mappings for rounded-* classes) */
+  --radius-sm: var(--sys-sem-radius-control-sm);
+  --radius-md: var(--sys-sem-radius-control);
+  --radius-lg: var(--sys-sem-radius-surface);
+  --radius-full: var(--sys-sem-radius-full);
+
+  /* Custom Semantic Radius Names */
+  --radius-control-sm: var(--sys-sem-radius-control-sm);
+  --radius-control: var(--sys-sem-radius-control);
+  --radius-surface: var(--sys-sem-radius-surface);
+
+  /* Elevation (Standard and semantic mappings) */
+  --shadow-sm: var(--sys-sem-shadow-sm);
+  --shadow-md: var(--sys-sem-shadow-card);
+  --shadow-lg: var(--sys-sem-shadow-flyout);
+  --shadow-card: var(--sys-sem-shadow-card);
+  --shadow-flyout: var(--sys-sem-shadow-flyout);
+  --shadow-inner: var(--sys-sem-shadow-inner);
+
+  /* Animation presets */
+  --animate-fade-in: fade-in var(--sys-sem-motion-duration-normal) var(--sys-sem-motion-ease-interaction);
+  --animate-fade-out: fade-out var(--sys-sem-motion-duration-interaction) var(--sys-sem-motion-ease-interaction);
+  --animate-slide-in: slide-in var(--sys-sem-motion-duration-slow) var(--sys-sem-motion-ease-interaction);
+  --animate-slide-out: slide-out var(--sys-sem-motion-duration-slow) var(--sys-sem-motion-ease-interaction);
+
+  /* Transition presets */
+  --transition-property-interaction: all;
+  --transition-interaction: all var(--sys-sem-motion-duration-interaction) var(--sys-sem-motion-ease-interaction);
+
+  /* Transition parameters */
+  --duration-fast: var(--sys-sem-motion-duration-interaction);
+  --duration-normal: var(--sys-sem-motion-duration-normal);
+  --duration-slow: var(--sys-sem-motion-duration-slow);
+  --transition-duration-fast: var(--sys-sem-motion-duration-interaction);
+  --transition-duration-normal: var(--sys-sem-motion-duration-normal);
+  --transition-duration-slow: var(--sys-sem-motion-duration-slow);
+
+  --ease-interaction: var(--sys-sem-motion-ease-interaction);
+  --ease-in-out: var(--sys-sem-motion-ease-in-out);
+  --transition-timing-function-interaction: var(--sys-sem-motion-ease-interaction);
+  --transition-timing-function-in-out: var(--sys-sem-motion-ease-in-out);
+}
+
+/* ==========================================
+   ANIMATION KEYFRAMES & UTILITIES
+   ========================================== */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: var(--tw-enter-opacity, 1);
+    transform: translate3d(var(--tw-enter-translate-x, 0), var(--tw-enter-translate-y, 0), 0) scale3d(var(--tw-enter-scale, 1), var(--tw-enter-scale, 1), var(--tw-enter-scale, 1)) rotate(var(--tw-enter-rotate, 0));
+  }
+}
+
+@keyframes exit {
+  to {
+    opacity: var(--tw-exit-opacity, 1);
+    transform: translate3d(var(--tw-exit-translate-x, 0), var(--tw-exit-translate-y, 0), 0) scale3d(var(--tw-exit-scale, 1), var(--tw-exit-scale, 1), var(--tw-exit-scale, 1)) rotate(var(--tw-exit-rotate, 0));
+  }
+}
+
+@utility animate-in {
+  animation-name: enter;
+  animation-duration: var(--sys-sem-motion-duration-normal, 200ms);
+  animation-timing-function: var(--sys-sem-motion-ease-interaction, cubic-bezier(0.16, 1, 0.3, 1));
+  --tw-enter-opacity: initial;
+  --tw-enter-scale: initial;
+  --tw-enter-translate-x: initial;
+  --tw-enter-translate-y: initial;
+  --tw-enter-rotate: initial;
+}
+
+@utility animate-out {
+  animation-name: exit;
+  animation-duration: var(--sys-sem-motion-duration-normal, 200ms);
+  animation-timing-function: var(--sys-sem-motion-ease-interaction, cubic-bezier(0.16, 1, 0.3, 1));
+  --tw-exit-opacity: initial;
+  --tw-exit-scale: initial;
+  --tw-exit-translate-x: initial;
+  --tw-exit-translate-y: initial;
+  --tw-exit-rotate: initial;
+}
+
+@utility fade-in {
+  --tw-enter-opacity: 0;
+}
+@utility fade-in-0 {
+  --tw-enter-opacity: 0;
+}
+@utility fade-out {
+  --tw-exit-opacity: 0;
+}
+@utility fade-out-0 {
+  --tw-exit-opacity: 0;
+}
+
+@utility zoom-in-95 {
+  --tw-enter-scale: 0.95;
+}
+@utility zoom-out-95 {
+  --tw-exit-scale: 0.95;
+}
+
+@utility slide-in-from-top-2 {
+  --tw-enter-translate-y: -0.5rem;
+}
+@utility slide-in-from-bottom-2 {
+  --tw-enter-translate-y: 0.5rem;
+}
+@utility slide-in-from-left-2 {
+  --tw-enter-translate-x: -0.5rem;
+}
+@utility slide-in-from-right-2 {
+  --tw-enter-translate-x: 0.5rem;
+}
