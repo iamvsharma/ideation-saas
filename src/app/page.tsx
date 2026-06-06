@@ -1,402 +1,490 @@
-'use client';
+"use client";
 
-import { useState, cloneElement, useEffect, useRef } from 'react';
-import Navbar from '@/components/navigation/Navbar';
-import { authClient } from '@/lib/auth/client';
-import { AuthModal } from '@/components/AuthModal';
-import { ThemeProvider } from '@/components/ThemeProvider';
-import FAQ from '@/components/FAQ';
-import Footer from '@/components/Footer';
-import IdeaForm from '@/components/IdeaForm';
-import IdeaCard from '@/components/IdeaCard';
-import { Idea } from '@/types';
-import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
-import { Sparkle, ShieldCheck, Zap, ArrowRight, MousePointer2, TrendingUp, DollarSign, Rocket, Check, X, FileText, BarChart3 } from 'lucide-react';
-import IdeaSparkSection from '@/components/landing/IdeaSparkSection';
+import React, { useState, useEffect } from "react";
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-      delayChildren: 0.3
-    }
-  }
+interface AnalysisResult {
+  codename: string;
+  tagline: string;
+  summary: string;
+  marketSize: {
+    tam: string;
+    sam: string;
+    som: string;
+  };
+  audience: {
+    persona: string;
+    painPoint: string;
+    solution: string;
+  };
+  features: string[];
+  roadmap: { step: string; detail: string }[];
+  pitch: string;
+}
+
+const detailedIdeas: Record<string, string> = {
+  "API Automation": "A developer platform that automates API design, mock server creation, and schema validation generation directly from database schemas. It connects to PostgreSQL and exposes clean REST/GraphQL endpoints in seconds.",
+  "SaaS Analytics": "A lightweight privacy-first analytics micro-SaaS that tracks landing page conversion rates, waitlist performance, and source attribution. It generates a embeddable script under 2KB without cookies.",
+  "AI Audio Engine": "An AI voice synthesizer platform that takes raw markdown documents or blog URLs and converts them into natural-sounding multi-speaker audio podcasts, complete with chapter segments and automated summaries.",
+  "Fintech Compliance": "A compliance workflow builder for fintech platforms that auto-generates SOC2, GDPR, and PCI-DSS reports. It pulls continuous logs from AWS/Vercel and runs automated configuration checks.",
+  "Real-time Log Dashboard": "A zero-config log parser and dashboard that visualizes high-throughput application log pipelines. It uses a custom query language optimized for fast searching and latency analysis."
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { 
-    opacity: 1, 
-    y: 0,
-    transition: { duration: 1.2, ease: [0.19, 1, 0.22, 1] }
-  }
-};
-
-export default function Home() {
-  const [ideas, setIdeas] = useState<Idea[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const springX = useSpring(mouseX, { damping: 50, stiffness: 400 });
-  const springY = useSpring(mouseY, { damping: 50, stiffness: 400 });
+export default function Page() {
+  const [step, setStep] = useState<"idle" | "loading" | "success">("idle");
+  const [input, setInput] = useState("");
+  const [loadingStep, setLoadingStep] = useState(0);
+  const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [placeholderText, setPlaceholderText] = useState("");
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
 
   useEffect(() => {
-    async function initSession() {
-      try {
-        const res = await authClient.getSession();
-        if (res?.data?.user) {
-          setIsAuthenticated(true);
-        }
-      } catch (e) {
-        console.error("Session verification boundary execution context", e);
-      }
+    const savedTheme = localStorage.getItem("theme") as "light" | "dark";
+    if (savedTheme) {
+      setTheme(savedTheme);
+    } else {
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      setTheme(prefersDark ? "dark" : "light");
     }
-    initSession();
   }, []);
 
+  const toggleTheme = () => {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    setTheme(nextTheme);
+    localStorage.setItem("theme", nextTheme);
+  };
+
+  const isDark = theme === "dark";
+  const styles = {
+    bg: isDark ? "bg-[#050505]" : "bg-[#fafafa]",
+    text: isDark ? "text-[#fafafa]" : "text-[#171717]",
+    textMuted: isDark ? "text-[#888]" : "text-[#666]",
+    textMutedLighter: isDark ? "text-[#444]" : "text-[#a1a1a1]",
+    cardBg: isDark ? "bg-[#0a0a0a]" : "bg-[#ffffff]",
+    cardBorder: isDark ? "border-[#1f1f1f]" : "border-[#ebebeb]",
+    cardFocusBorder: isDark ? "focus-within:border-[#333]" : "focus-within:border-[#ccc]",
+    gradientFrom: isDark ? "from-[#121212] via-[#050505]" : "from-[#eaeaea] via-[#fafafa]",
+    logoBg: isDark ? "bg-white text-black" : "bg-black text-white",
+    logoColor: isDark ? "text-[#888] hover:text-[#fff]" : "text-[#666] hover:text-[#171717]",
+    btnSecondary: isDark ? "bg-[#0a0a0a] hover:bg-[#121212] border-[#1f1f1f] text-[#888] hover:text-white" : "bg-white hover:bg-[#f5f5f5] border-[#ebebeb] text-[#4d4d4d] hover:text-[#171717]",
+    preBg: isDark ? "bg-[#050505] border-[#121212]" : "bg-[#f9f9f9] border-[#eaeaea]",
+    cardHeadingBorder: isDark ? "border-[#121212]" : "border-[#f5f5f5]",
+    dividerColor: isDark ? "border-[#1f1f1f]" : "border-[#ebebeb]",
+    dividerSubtleColor: isDark ? "border-[#121212]" : "border-[#f5f5f5]",
+    loadingProgressBg: isDark ? "bg-[#1f1f1f]" : "bg-[#eaeaea]",
+  };
+
+  const placeholderIdeas = [
+    "A developer platform that automates API design and schema generation...",
+    "A micro-SaaS that tracks landing page metrics and waitlist signups...",
+    "An AI tool that turns raw markdown documents into audio podcasts...",
+    "A collaboration workspace for enterprise database architects...",
+    "A zero-config dashboard for visualizing real-time log pipelines...",
+    "A platform that auto-generates regulatory compliance reports for fintechs...",
+    "A lightweight CRM built specifically for developer tools companies..."
+  ];
+
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      mouseX.set(e.clientX);
-      mouseY.set(e.clientY);
+    if (step !== "idle") return;
+
+    let ideaIndex = Math.floor(Math.random() * placeholderIdeas.length);
+    let charIndex = 0;
+    let isDeleting = false;
+    let timeoutId: NodeJS.Timeout;
+
+    const tick = () => {
+      const fullText = placeholderIdeas[ideaIndex];
+      
+      if (!isDeleting) {
+        setPlaceholderText(fullText.substring(0, charIndex + 1));
+        charIndex++;
+        
+        if (charIndex === fullText.length) {
+          isDeleting = true;
+          timeoutId = setTimeout(tick, 2500); // Wait 2.5s once fully typed
+        } else {
+          timeoutId = setTimeout(tick, 50 + Math.random() * 40); // Natural typing speed
+        }
+      } else {
+        setPlaceholderText(fullText.substring(0, charIndex - 1));
+        charIndex--;
+        
+        if (charIndex === 0) {
+          isDeleting = false;
+          let newIndex = Math.floor(Math.random() * placeholderIdeas.length);
+          while (newIndex === ideaIndex && placeholderIdeas.length > 1) {
+            newIndex = Math.floor(Math.random() * placeholderIdeas.length);
+          }
+          ideaIndex = newIndex;
+          timeoutId = setTimeout(tick, 500); // Wait 0.5s before typing next
+        } else {
+          timeoutId = setTimeout(tick, 25); // Faster deletion speed
+        }
+      }
     };
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, [mouseX, mouseY]);
 
-  const handleGenerate = async (prompt: string) => {
-    if (!isAuthenticated) {
-      setIsAuthModalOpen(true);
-      return;
-    }
+    timeoutId = setTimeout(tick, 500);
+    return () => clearTimeout(timeoutId);
+  }, [step]);
 
-    setIsLoading(true);
-    setIdeas([]);
-    try {
-      const response = await fetch('/api/generate-idea', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt }),
+  const loadingPhrases = [
+    "Deconstructing core value proposition...",
+    "Estimating addressable market size (TAM/SAM/SOM)...",
+    "Mapping optimal target audience personas...",
+    "Structuring 30-day phased launch roadmap...",
+    "Synthesizing enterprise blueprint copy..."
+  ];
+
+  useEffect(() => {
+    if (step !== "loading") return;
+
+    const interval = setInterval(() => {
+      setLoadingStep((prev) => {
+        if (prev >= loadingPhrases.length - 1) {
+          clearInterval(interval);
+          // Show results
+          const mockResult = generateMockResult(input);
+          setResult(mockResult);
+          setStep("success");
+          return prev;
+        }
+        return prev + 1;
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Failed');
-      setIdeas(data.ideas);
-    } catch (err: any) {
-      console.error(err);
-    } finally {
-      setIsLoading(false);
+    }, 1200);
+
+    return () => clearInterval(interval);
+  }, [step, input]);
+
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSubmit();
     }
   };
 
-  return (
-    <div className="min-h-screen bg-background selection:bg-primary/30 overflow-x-hidden cursor-default font-sans">
-      {/* SVG Gradients Definition */}
-      <svg className="absolute w-0 h-0" width="0" height="0">
-        <defs>
-          <linearGradient id="grad-indigo" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#818cf8" />
-            <stop offset="100%" stopColor="#5e6ad2" />
-          </linearGradient>
-          <linearGradient id="grad-green" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#34d399" />
-            <stop offset="100%" stopColor="#10b981" />
-          </linearGradient>
-          <linearGradient id="grad-orange" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#fbbf24" />
-            <stop offset="100%" stopColor="#f59e0b" />
-          </linearGradient>
-          <linearGradient id="grad-blue" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#60a5fa" />
-            <stop offset="100%" stopColor="#3b82f6" />
-          </linearGradient>
-          <linearGradient id="grad-primary" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#5e6ad2" />
-            <stop offset="100%" stopColor="#a78bfa" />
-          </linearGradient>
-        </defs>
-      </svg>
+  const handleSubmit = () => {
+    if (!input.trim()) return;
+    setLoadingStep(0);
+    setStep("loading");
+  };
 
-      {/* Interactive Cursor Glow */}
-      <motion.div 
-        className="fixed inset-0 z-[-1] pointer-events-none"
-        style={{
-          background: `radial-gradient(600px circle at ${springX}px ${springY}px, rgba(94,106,210,0.06), transparent 80%)`
-        }}
-      />
+  const handleReset = () => {
+    setInput("");
+    setResult(null);
+    setStep("idle");
+  };
 
-      {/* Static Cosmic Lighting */}
-      <div className="fixed inset-0 z-[-2] pointer-events-none overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[800px] bg-[radial-gradient(circle_at_center,rgba(94,106,210,0.05)_0,transparent_70%)] blur-[120px]" />
-      </div>
-
-      {/* <Navbar /> */}
-
-      <motion.main 
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="pt-40 pb-20 space-y-60"
-      >
-        {/* Hero Section */}
-        <section className="ui-container flex flex-col items-center gap-16 text-center relative">
-          <div className="absolute inset-0 z-[-1] opacity-30 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]">
-             <div className="absolute inset-0 bg-[radial-gradient(#5e6ad2_1px,transparent_1px)] [background-size:20px_20px]" />
-          </div>
-
-         
-
-          {/* <motion.div variants={itemVariants} className="space-y-10 max-w-5xl z-10">
-             <div className="relative inline-flex items-center gap-3 px-4 py-1.5 rounded-full border border-primary/20 bg-primary/5 text-primary text-[10px] font-bold overflow-hidden group shadow-[0_0_30px_rgba(94,106,210,0.15)] uppercase tracking-[0.3em]">
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-[shimmer_3s_infinite] pointer-events-none" />
-                <Sparkle className="w-4 h-4" style={{ stroke: 'url(#grad-primary)' }} />
-                <span className="relative z-10">Neural Ideation Protocol Active</span>
-             </div>
-             
-             <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground leading-[1.05] max-w-4xl mx-auto">
-                Build your next <br /> 
-                startup idea in <span className="ui-serif italic font-normal text-primary/80">seconds</span>
-             </h1>
-             
-             <p className="text-foreground/50 text-lg font-medium max-w-2xl mx-auto leading-relaxed tracking-tight opacity-80">
-                Synthesize raw intent into high-fidelity startups. <br className="hidden md:block" />
-                Validate and architect your next venture in seconds.
-             </p>
-          </motion.div> */}
-
-          {/* <motion.div variants={itemVariants} className="w-full">
-            <IdeaForm onGenerate={handleGenerate} isLoading={isLoading} />
-          </motion.div> */}
-
-          {/* <motion.div variants={itemVariants} className="flex items-center gap-12 text-[10px] font-black text-foreground/20 uppercase tracking-[0.4em] pt-8">
-             <span className="flex items-center gap-2 hover:text-primary transition-colors cursor-help group"><ShieldCheck className="w-4 h-4 transition-colors group-hover:stroke-[url(#grad-primary)]" /> Encrypted Protocol</span>
-             <span className="flex items-center gap-2 hover:text-primary transition-colors cursor-help group"><Zap className="w-4 h-4 transition-colors group-hover:stroke-[url(#grad-primary)]" /> Instant Logic</span>
-             <span className="flex items-center gap-2 hover:text-primary transition-colors cursor-help group"><MousePointer2 className="w-4 h-4 transition-colors group-hover:stroke-[url(#grad-primary)]" /> Vector Mapping</span>
-          </motion.div> */}
-        </section>
-
-        {/* Instant Value Section - Elite Premium Redesign */}
-        {/* <motion.section variants={itemVariants} className="ui-container space-y-32">
-          <div className="flex flex-col items-center gap-6 text-center">
-             <div className="h-px w-24 bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
-            <h2 className="text-[10px] font-black text-primary uppercase tracking-[0.6em] ui-text-mono">Intelligence Protocol</h2>
-            <div className="space-y-4">
-              <h3 className="text-4xl md:text-5xl font-bold text-foreground tracking-tighter uppercase leading-[0.9]">Architectural <br/> Venture Outputs</h3>
-              <p className="text-foreground/40 text-sm font-medium max-w-xl mx-auto leading-relaxed tracking-tight">
-                Synthesize weeks of manual research into high-fidelity, <br className="hidden md:block" />
-                venture-ready logic delivered in milliseconds.
-              </p>
-            </div>
-          </div>
-          
-        </motion.section> */}
-
-        {/* Results Grid */}
-        {/* <AnimatePresence>
-          {ideas.length > 0 && (
-            <motion.section 
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="ui-container border-t border-border pt-40 relative"
-              id="results"
-            >
-               <div className="absolute top-0 left-1/2 -translate-x-1/2 w-px h-24 bg-gradient-to-b from-primary/50 to-transparent" />
-               <div className="text-center mb-24 space-y-6">
-                 <h2 className="text-[12px] font-black text-primary uppercase tracking-[0.6em]">Synthesis Complete</h2>
-                 <h3 className="text-5xl font-bold text-foreground tracking-tight">Market Gap Voids</h3>
-               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-                {ideas.map((idea, index) => (
-                  <IdeaCard key={index} idea={idea} />
-                ))}
-              </div>
-            </motion.section>
-          )}
-        </AnimatePresence> */}
-
-        {/* Technical Showcase */}
-        {/* <motion.section variants={itemVariants} className="ui-container grid grid-cols-1 lg:grid-cols-2 gap-32 items-center">
-           <div className="relative group">
-              <div className="absolute -inset-20 bg-gradient-to-tr from-indigo-500/10 via-emerald-500/10 to-orange-500/10 blur-[120px] opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
-              
-              <div className="ui-glass-prismatic p-12 shadow-2xl relative overflow-hidden group/card">
-                
-                <div className="absolute inset-0 bg-[conic-gradient(from_0deg,transparent,rgba(94,106,210,0.03),transparent)] opacity-20 group-hover/card:animate-[rotate_15s_linear_infinite]" />
-                
-                <div className="absolute top-0 right-0 p-8">
-                  <div className="px-4 py-1.5 bg-green-500/10 text-green-500 text-[11px] font-black rounded-full border border-green-500/20 uppercase tracking-widest shadow-lg shadow-green-500/10">80/100</div>
-                </div>
-                <div className="space-y-4 relative z-10">
-                  <p className="text-[11px] font-black text-primary uppercase tracking-[0.4em] flex items-center gap-2">
-                    <Zap className="w-4 h-4" style={{ stroke: 'url(#grad-primary)' }} />
-                    Protocol Showcase
-                  </p>
-                  <h3 className="text-3xl font-bold text-foreground tracking-tight ui-serif">AI Resume Optimizer</h3>
-                  <p className="text-sm text-foreground/50 font-medium leading-relaxed max-w-md">Deep architectural analysis of a high-fidelity recruitment vector targeting ATS friction points.</p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-10 pt-10 relative z-10">
-                  <MiniInfo label="Problem Space" val="ATS algorithmic friction" />
-                  <MiniInfo label="Neural Solution" val="Dynamic context mapping" />
-                  <MiniInfo label="Market Vector" val="$2.4B Expansion" />
-                  <MiniInfo label="Tech Stack" val="Neural API // Next.js" />
-                </div>
-              </div>
-           </div>
-
-           <div className="space-y-16">
-              <div className="space-y-6">
-                <h2 className="text-[12px] font-black text-primary uppercase tracking-[0.6em] flex items-center gap-3">
-                   <div className="w-12 h-px bg-gradient-to-r from-primary to-transparent" />
-                   Protocol Contrast
-                </h2>
-                <h3 className="text-5xl font-bold text-foreground leading-[1.05] tracking-tight">Venture <br/> Logic Deficit.</h3>
-              </div>
-              <div className="space-y-6">
-                <CheckItem type="x" text="Low-entropy ideation without market depth" />
-                <CheckItem type="x" text="Structural void in architectural validation" />
-                <CheckItem type="x" text="Ambiguous revenue vectors" />
-                <CheckItem type="x" text="Zero execution latency planning" />
-              </div>
-              <div className="p-8 bg-green-500/5 border border-green-500/10 rounded-2xl flex items-center gap-6 text-green-500 font-medium transition-all hover:bg-green-500/10 shadow-xl shadow-green-500/5 group">
-                <div className="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center text-white shadow-xl shadow-green-500/30 group-hover:scale-110 transition-transform">
-                  <Check className="w-7 h-7" />
-                </div>
-                <p className="text-sm font-black uppercase tracking-[0.2em] leading-relaxed">Full Architecture Protocol Delivered</p>
-              </div>
-           </div>
-        </motion.section> */}
-
-        {/* <FAQ /> */}
-
-        {/* Master CTA */}
-        {/* <motion.section variants={itemVariants} className="ui-container pb-60">
-          <div className="relative bg-card/20 backdrop-blur-3xl border border-border rounded-[4rem] p-32 text-center space-y-16 overflow-hidden group shadow-2xl">
-            
-            <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-primary/5 to-orange-500/5 opacity-30 group-hover:opacity-100 transition-opacity duration-1000" />
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-[radial-gradient(circle_at_center,rgba(94,106,210,0.08)_0,transparent_70%)]" />
-            
-            <div className="flex justify-center">
-               <div className="relative">
-                  <div className="absolute inset-0 bg-primary/30 blur-3xl animate-pulse" />
-                  <Rocket className="w-20 h-20 text-primary relative z-10 group-hover:-translate-y-4 transition-transform duration-1000 ease-out" style={{ stroke: 'url(#grad-primary)' }} />
-               </div>
-            </div>
-            <div className="space-y-6 relative z-10">
-              <h2 className="text-5xl md:text-6xl font-black text-foreground tracking-tighter uppercase leading-tight">Start Protocol <br/> Phase 01</h2>
-              <p className="text-foreground/40 font-medium text-xl tracking-tight max-w-2xl mx-auto">Join the next generation of venture architects synthesizing the future at scale.</p>
-            </div>
-            <div className="flex flex-col items-center gap-8 relative z-10">
-              <button className="bg-primary text-primary-foreground px-20 py-5 rounded-2xl text-xl font-black hover:opacity-90 transition-all shadow-[0_0_60px_rgba(94,106,210,0.4)] active:scale-95 uppercase tracking-[0.3em]">
-                Initialize Port
-              </button>
-              <div className="flex items-center gap-12 text-[11px] font-black text-foreground/20 uppercase tracking-[0.4em]">
-                <div className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500" /> Secure Protocol</div>
-                <div className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500" /> Latency 0ms</div>
-              </div>
-            </div>
-          </div>
-        </motion.section> */}
-      </motion.main>
-
-      <IdeaSparkSection />
-
-      {/* <Footer /> */}
-
-      {/* Intercept Authentication Overlay */}
-      <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
-    </div>
-  );
-}
-
-function ValueCard({ icon, title, desc, badge, color, index, gradId, viz }: { icon: React.ReactNode, title: string, desc: string, badge: string, color: string, index: string, gradId: string, viz: React.ReactNode }) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    mouseX.set(e.clientX - rect.left);
-    mouseY.set(e.clientY - rect.top);
+  const generateMockResult = (idea: string): AnalysisResult => {
+    // Generate some randomized codename
+    const prefixes = ["AURA", "VORTEX", "PRISM", "KINETIC", "NEXUS", "APEX", "ECLIPSE"];
+    const suffixes = ["LABS", "SYSTEMS", "FLOW", "CORE", "NET", "GRID"];
+    const codename = `${prefixes[Math.floor(Math.random() * prefixes.length)]} ${suffixes[Math.floor(Math.random() * suffixes.length)]}`;
+    
+    return {
+      codename,
+      tagline: `Automated architecture for "${idea.slice(0, 45)}${idea.length > 45 ? "..." : ""}"`,
+      summary: `A high-margin B2B SaaS platform designed to streamline operations and eliminate manual bottlenecks. By optimizing the integration layer, this solution addresses systemic inefficiencies in the target workflow.`,
+      marketSize: {
+        tam: "$14.2B global market opportunity, expanding at a CAGR of 12.4%",
+        sam: "$2.8B addressable through mid-market and cloud-first enterprise accounts",
+        som: "$45M target captures within first 18-24 months of high-velocity GTM"
+      },
+      audience: {
+        persona: "Product Ops Lead & Enterprise Architects",
+        painPoint: "Loss of productivity due to fragmented tools, fragile API bridges, and high cognitive load.",
+        solution: "A unified workspace delivering zero-latency syncing, visual debugging, and pre-packaged connectors."
+      },
+      features: [
+        "Real-time event synchronization engine",
+        "Declarative configuration designer",
+        "Granular security controls & audit logs",
+        "One-click connector templates"
+      ],
+      roadmap: [
+        { step: "Phase 1: Seed & Validate", detail: "Launch a clean landing page with an interactive interactive waitlist to secure 200 early-adopter signups." },
+        { step: "Phase 2: Private Alpha", detail: "Deploy core syncing logic to sandbox environments for selected trial partners." },
+        { step: "Phase 3: Beta Launch", detail: "Open public beta access with self-serve billing infrastructure integrated." }
+      ],
+      pitch: `Hi,\n\nWe are building ${codename} to solve a massive pain point for Product Ops teams: the hours wasted dealing with fragmented tools and fragile APIs.\n\nOur platform connects workflows with zero-latency syncing and declarative configuration. If you're interested in joining our private alpha, let me know when you're free for a quick demo.\n\nBest,\nFounding Team`
+    };
   };
 
   return (
     <div 
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      className="group relative bg-card/30 backdrop-blur-2xl border border-border rounded-3xl p-10 transition-all duration-700 hover:border-primary/50 hover:shadow-[0_0_60px_rgba(94,106,210,0.08)] h-full flex flex-col overflow-hidden"
+      style={{ display: "flex", flexDirection: "column", minHeight: "100vh", width: "100vw", maxWidth: "100%" }} 
+      className={`${styles.bg} ${styles.text} font-sans antialiased relative selection:bg-white selection:text-black`}
     >
-      {/* Interactive Lens Flare */}
-      <motion.div 
-        className="absolute inset-0 z-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-        style={{
-          background: `radial-gradient(150px circle at ${mouseX}px ${mouseY}px, rgba(255,255,255,0.03), transparent 80%)`
+      {/* Background ambient mesh gradient */}
+      <div className={`absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[400px] bg-gradient-to-b ${styles.gradientFrom} to-transparent pointer-events-none z-0 opacity-80`} />
+      
+      {/* Tiny Header Watermark */}
+      <header className="w-full flex justify-between items-center px-8 py-6 z-10 shrink-0">
+        <div className="flex items-center space-x-2.5 cursor-pointer" onClick={handleReset}>
+          <div className={`w-6 h-6 rounded ${styles.logoBg} flex items-center justify-center font-mono text-xs font-bold`}>
+            S
+          </div>
+          <span className={`font-mono text-xs tracking-wider ${styles.logoColor} transition-colors`}>SYNTHESIS.</span>
+        </div>
+        
+        <div className="flex items-center space-x-4">
+          <button
+            onClick={toggleTheme}
+            className={`font-mono text-xs border ${styles.cardBorder} ${styles.cardBg} hover:opacity-85 px-3 py-1.5 rounded transition-all active:scale-95 cursor-pointer flex items-center space-x-1.5`}
+            title="Toggle Theme"
+          >
+            {isDark ? (
+              <>
+                <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
+                </svg>
+                <span>LIGHT</span>
+              </>
+            ) : (
+              <>
+                <svg className="w-3.5 h-3.5 text-black" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                </svg>
+                <span>DARK</span>
+              </>
+            )}
+          </button>
+
+          {step === "success" && (
+            <button
+              onClick={handleReset}
+              className={`font-mono text-xs border ${styles.cardBorder} ${styles.cardBg} hover:opacity-85 ${styles.text} px-3.5 py-1.5 rounded transition-all active:scale-95 cursor-pointer`}
+            >
+              NEW IDEA
+            </button>
+          )}
+        </div>
+      </header>
+
+      {/* Main Content Area */}
+      <main 
+        style={{ 
+          flex: 1, 
+          display: "flex", 
+          flexDirection: "column", 
+          width: "100%", 
+          maxWidth: "100%", 
+          justifyContent: step === "success" ? "flex-start" : "center", 
+          alignItems: "center" 
         }}
-      />
+        className="z-10 px-6 pb-16 py-12"
+      >
+        
+        {step === "idle" && (
+          <div 
+            style={{ width: "100%", maxWidth: "640px" }}
+            className="flex flex-col items-center justify-center py-12 animate-fade-in text-center"
+          >
+            <h1 className={`text-4xl sm:text-5xl font-semibold tracking-tight ${isDark ? "text-white" : "text-black"} mb-6 text-center select-none font-sans leading-none`} style={{ letterSpacing: "-1.8px" }}>
+              Synthesize your SaaS idea.
+            </h1>
+            <p className={`text-[14px] ${styles.textMuted} font-mono mb-10`}>
+              Enter your concept below to auto-generate an enterprise-grade product blueprint.
+            </p>
 
-      {/* Blueprint Brackets */}
-      <div className="absolute top-4 left-4 w-2 h-2 border-t border-l border-border/20 group-hover:border-primary/40 transition-colors" />
-      <div className="absolute top-4 right-4 w-2 h-2 border-t border-r border-border/20 group-hover:border-primary/40 transition-colors" />
-      <div className="absolute bottom-4 left-4 w-2 h-2 border-b border-l border-border/20 group-hover:border-primary/40 transition-colors" />
-      <div className="absolute bottom-4 right-4 w-2 h-2 border-b border-r border-border/20 group-hover:border-primary/40 transition-colors" />
-      
-      {/* Technical Marker */}
-      <div className="absolute top-6 right-8 text-[9px] font-black text-foreground/5 group-hover:text-primary/20 transition-colors uppercase tracking-[0.3em] ui-text-mono">
-        SPEC-ID: {index}A-0X
-      </div>
-      
-      <div className="flex flex-col flex-1 relative z-10">
-        <div className={`w-12 h-12 bg-foreground/[0.03] border border-border rounded-2xl flex items-center justify-center text-foreground mb-8 group-hover:scale-110 group-hover:border-primary/30 transition-all duration-700`}>
-          {cloneElement(icon as React.ReactElement<any>, { 
-            className: 'w-6 h-6 opacity-40 group-hover:opacity-100 transition-all duration-700',
-            style: { stroke: `url(#${gradId})` }
-          })}
+            <div className={`w-full ${styles.cardBg} rounded-xl border ${styles.cardBorder} ${styles.cardFocusBorder} shadow-2xl transition-all p-4 flex flex-col text-left`}>
+              <textarea
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyPress}
+                placeholder={placeholderText}
+                rows={3}
+                className={`w-full bg-transparent resize-none border-0 p-1 text-[15px] ${styles.text} ${isDark ? "placeholder-[#444]" : "placeholder-[#ccc]"} focus:ring-0 focus:outline-none scrollbar-none font-sans leading-relaxed`}
+              />
+              <div className={`flex justify-between items-center mt-4 pt-3 border-t ${styles.dividerSubtleColor}`}>
+                <span className={`text-[11px] font-mono ${styles.textMutedLighter} select-none`}>
+                  Press ↵ to analyze
+                </span>
+                <button
+                  onClick={handleSubmit}
+                  disabled={!input.trim()}
+                  className={`px-4 py-1.5 rounded font-mono text-xs transition-all active:scale-95 cursor-pointer flex items-center space-x-1.5 ${
+                    input.trim()
+                      ? isDark 
+                        ? "bg-white text-black hover:bg-[#eaeaea]" 
+                        : "bg-black text-white hover:opacity-90"
+                      : isDark
+                        ? "bg-[#121212] text-[#444] cursor-not-allowed border border-[#1f1f1f]"
+                        : "bg-[#f5f5f5] text-[#ccc] cursor-not-allowed border border-[#ebebeb]"
+                  }`}
+                >
+                  <span>SYNTHESIZE</span>
+                  <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            
+            {/* Suggestion Pills */}
+            <div className="flex flex-wrap gap-2 mt-4 justify-center">
+              {["API Automation", "SaaS Analytics", "AI Audio Engine", "Fintech Compliance", "Real-time Log Dashboard"].map((idea) => (
+                <button
+                  key={idea}
+                  onClick={() => setInput(detailedIdeas[idea])}
+                  className={`px-3 py-1.5 rounded-full border ${styles.cardBorder} ${styles.cardBg} hover:opacity-80 text-[11px] font-mono ${styles.textMuted} hover:${styles.text} transition-all cursor-pointer select-none`}
+                >
+                  {idea}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {step === "loading" && (
+          <div className="w-full max-w-md flex flex-col items-center justify-center py-16 animate-pulse text-center">
+            {/* Minimal Progress Bar */}
+            <div className={`w-48 h-[1px] ${styles.loadingProgressBg} mb-8 relative overflow-hidden`}>
+              <div 
+                className={`absolute top-0 bottom-0 left-0 ${isDark ? "bg-white" : "bg-black"} transition-all duration-500 ease-out`} 
+                style={{ width: `${((loadingStep + 1) / loadingPhrases.length) * 100}%` }}
+              />
+            </div>
+            <p className={`text-xs font-mono ${styles.textMuted} select-none h-4`}>
+              {loadingPhrases[loadingStep]}
+            </p>
+          </div>
+        )}
+
+        {step === "success" && result && (
+          <div style={{ width: "100%", maxWidth: "1024px" }} className="py-6 animate-fade-in flex flex-col space-y-8">
+            {/* Header info */}
+            <div className={`border-b ${styles.dividerColor} pb-8 flex flex-col md:flex-row md:items-end md:justify-between space-y-4 md:space-y-0`}>
+              <div>
+                <div className="flex items-center space-x-3 mb-2">
+                  <span className={`font-mono text-xs ${isDark ? "bg-white text-black" : "bg-black text-white"} px-2 py-0.5 rounded font-semibold select-none`}>
+                    {result.codename}
+                  </span>
+                  <span className={`font-mono text-xs ${styles.textMuted}`}>SYSTEM VERIFIED</span>
+                </div>
+                <h2 className={`text-2xl font-semibold tracking-tight ${isDark ? "text-white" : "text-black"} leading-tight`} style={{ letterSpacing: "-0.8px" }}>
+                  {result.tagline}
+                </h2>
+              </div>
+              <div className="flex items-center space-x-3">
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText(JSON.stringify(result, null, 2));
+                  }}
+                  className={`font-mono text-xs border ${styles.cardBorder} ${styles.cardBg} hover:opacity-85 ${styles.text} px-3.5 py-1.5 rounded transition-all active:scale-95 cursor-pointer`}
+                >
+                  EXPORT JSON
+                </button>
+              </div>
+            </div>
+
+            {/* Dashboard Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              
+              {/* Left Column: Positioning & TAM */}
+              <div className="md:col-span-2 space-y-6">
+                
+                {/* Product positioning card */}
+                <div className={`${styles.cardBg} border ${styles.cardBorder} rounded-xl p-6 space-y-4`}>
+                  <h3 className={`font-mono text-xs ${styles.textMuted} tracking-wider uppercase border-b ${styles.cardHeadingBorder} pb-3`}>
+                    01. Positioning Matrix
+                  </h3>
+                  <div className="space-y-4">
+                    <div>
+                      <div className={`text-[11px] font-mono ${isDark ? "text-[#555]" : "text-[#888]"} mb-1`}>TARGET AUDIENCE</div>
+                      <div className={`text-[14px] ${isDark ? "text-[#eaeaea]" : "text-[#333]"} leading-relaxed font-sans`}>{result.audience.persona}</div>
+                    </div>
+                    <div>
+                      <div className={`text-[11px] font-mono ${isDark ? "text-[#555]" : "text-[#888]"} mb-1`}>CRITICAL PAIN POINT</div>
+                      <div className={`text-[14px] ${isDark ? "text-[#eaeaea]" : "text-[#333]"} leading-relaxed font-sans`}>{result.audience.painPoint}</div>
+                    </div>
+                    <div>
+                      <div className={`text-[11px] font-mono ${isDark ? "text-[#555]" : "text-[#888]"} mb-1`}>PROPOSED VALUE PROP</div>
+                      <div className={`text-[14px] ${isDark ? "text-[#eaeaea]" : "text-[#333]"} leading-relaxed font-sans`}>{result.audience.solution}</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Market Size Card */}
+                <div className={`${styles.cardBg} border ${styles.cardBorder} rounded-xl p-6 space-y-4`}>
+                  <h3 className={`font-mono text-xs ${styles.textMuted} tracking-wider uppercase border-b ${styles.cardHeadingBorder} pb-3`}>
+                    02. Market Size Metrics
+                  </h3>
+                  <div className={`space-y-3 font-mono text-xs ${isDark ? "text-[#eaeaea]" : "text-[#333]"}`}>
+                    <div className="flex justify-between items-center py-1">
+                      <span className={`${isDark ? "text-[#555]" : "text-[#888]"}`}>TOTAL ADDRESSABLE MARKET (TAM)</span>
+                      <span className={`text-right ${isDark ? "text-white" : "text-black"} max-w-[60%]`}>{result.marketSize.tam.split(' ')[0]}</span>
+                    </div>
+                    <div className={`flex justify-between items-center py-1 border-t ${styles.dividerSubtleColor}`}>
+                      <span className={`${isDark ? "text-[#555]" : "text-[#888]"}`}>SERVICEABLE ADDRESSABLE (SAM)</span>
+                      <span className={`text-right ${isDark ? "text-white" : "text-black"} max-w-[60%]`}>{result.marketSize.sam.split(' ')[0]}</span>
+                    </div>
+                    <div className={`flex justify-between items-center py-1 border-t ${styles.dividerSubtleColor}`}>
+                      <span className={`${isDark ? "text-[#555]" : "text-[#888]"}`}>SERVICEABLE OBTAINABLE (SOM)</span>
+                      <span className={`text-right ${isDark ? "text-white" : "text-black"} max-w-[60%]`}>{result.marketSize.som.split(' ')[0]}</span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              {/* Right Column: Roadmap & GTM */}
+              <div className="space-y-6">
+                
+                {/* 30-Day Launch Roadmap */}
+                <div className={`${styles.cardBg} border ${styles.cardBorder} rounded-xl p-6 space-y-4`}>
+                  <h3 className={`font-mono text-xs ${styles.textMuted} tracking-wider uppercase border-b ${styles.cardHeadingBorder} pb-3`}>
+                    03. Go-To-Market Roadmap
+                  </h3>
+                  <div className="space-y-4">
+                    {result.roadmap.map((item, index) => (
+                      <div key={index} className="space-y-1">
+                        <div className={`text-[11px] font-mono ${isDark ? "text-white" : "text-black"} flex items-center space-x-2`}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${isDark ? "bg-white" : "bg-black"} inline-block`} />
+                          <span>{item.step}</span>
+                        </div>
+                        <p className={`text-[12px] ${styles.textMuted} leading-relaxed pl-3.5`}>
+                          {item.detail}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Cold Pitch Generator */}
+                <div className={`${styles.cardBg} border ${styles.cardBorder} rounded-xl p-6 space-y-4`}>
+                  <div className={`flex justify-between items-center border-b ${styles.cardHeadingBorder} pb-3`}>
+                    <h3 className={`font-mono text-xs ${styles.textMuted} tracking-wider uppercase`}>
+                      04. Startup Pitch Template
+                    </h3>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText(result.pitch);
+                      }}
+                      className={`text-[10px] font-mono ${styles.textMuted} hover:${styles.text} transition-colors cursor-pointer`}
+                    >
+                      COPY PITCH
+                    </button>
+                  </div>
+                  <pre className={`font-mono text-[11px] ${styles.textMuted} whitespace-pre-wrap leading-relaxed ${styles.preBg} p-3 rounded overflow-x-auto`}>
+                    {result.pitch}
+                  </pre>
+                </div>
+
+              </div>
+
+            </div>
+          </div>
+        )}
+
+      </main>
+
+      {/* Footer copyright/status */}
+      <footer className={`w-full py-6 px-8 flex justify-between items-center text-[10px] font-mono ${styles.textMutedLighter} z-10 border-t ${styles.dividerSubtleColor} shrink-0`}>
+        <div>© 2026 SYNTHESIS ENGINE. ALL RIGHTS RESERVED.</div>
+        <div className="flex items-center space-x-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#50e3c2] inline-block animate-pulse" />
+          <span>SYSTEM ONLINE</span>
         </div>
-
-        <div className="space-y-3 flex-1">
-          <h3 className="text-sm font-black text-foreground tracking-[0.2em] uppercase flex items-center gap-2 group-hover:text-primary transition-colors">
-            {title}
-          </h3>
-          <p className="text-xs text-foreground/40 font-bold leading-relaxed tracking-tight group-hover:text-foreground/60 transition-colors">{desc}</p>
-        </div>
-
-        {/* Dynamic Visualization Layer */}
-        <div className="mt-8 opacity-60 group-hover:opacity-100 transition-opacity duration-700">
-          {viz}
-        </div>
-      </div>
-
-      <div className="pt-8 mt-8 border-t border-border/50 relative z-10 flex items-center justify-between">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-foreground/[0.03] border border-border rounded-lg text-[9px] font-black text-foreground/10 uppercase tracking-[0.3em] group-hover:text-primary/60 group-hover:border-primary/20 transition-all">
-          <Zap className="w-2.5 h-2.5" />
-          {badge}
-        </div>
-        <div className="text-[8px] font-black text-foreground/5 uppercase tracking-widest ui-text-mono">Verified Node</div>
-      </div>
-    </div>
-  );
-}
-
-function CheckItem({ type, text }: { type: 'x' | 'check', text: string }) {
-  return (
-    <div className="flex items-center gap-6 group cursor-default">
-      <div className={`w-6 h-6 rounded-lg flex items-center justify-center border transition-all duration-500 ${type === 'x' ? 'border-red-500/20 text-red-500 bg-red-500/5 group-hover:bg-red-500/10' : 'border-green-500 text-white bg-green-500 shadow-lg shadow-green-500/20 group-hover:scale-110'}`}>
-        {type === 'x' ? <X className="w-4 h-4" /> : <Check className="w-5 h-5" />}
-      </div>
-      <p className="text-xs font-black uppercase tracking-[0.2em] text-foreground/30 group-hover:text-foreground/70 transition-colors">{text}</p>
-    </div>
-  );
-}
-
-function MiniInfo({ label, val }: { label: string, val: string }) {
-  return (
-    <div className="space-y-2 group">
-      <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em] group-hover:translate-x-1 transition-transform">{label}</p>
-      <p className="text-sm text-foreground/60 font-black leading-relaxed group-hover:text-foreground transition-colors">{val}</p>
+      </footer>
     </div>
   );
 }
